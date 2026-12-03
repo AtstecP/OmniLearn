@@ -115,14 +115,15 @@ export default function TypeBlocks({ answer, sound, onSolved, onPlay }: { answer
   }
 
   // Keys typed anywhere on the screen land in the blocks.
-  const live = useRef({ change: (_v: string) => {}, enter: () => {}, input: "" });
-  live.current = { change: onChange, enter: check, input };
+  const live = useRef({ change: (_v: string) => {}, enter: () => {}, input: "", play: (_slow: boolean) => {} });
+  live.current = { change: onChange, enter: check, input, play: (slow: boolean) => { if (!done) onPlay?.(slow); } };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = inputRef.current;
       if (!el || e.target === el || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA")) return;
+      if (e.key === "Tab" && onPlay) { e.preventDefault(); e.stopPropagation(); sfx.unlock(); live.current.play(e.shiftKey); el.focus({ preventScroll: true }); return; }
       const onButton = t?.tagName === "BUTTON";
       if (e.key.length === 1 && !(onButton && e.key === " ")) {
         e.preventDefault(); e.stopPropagation(); el.focus({ preventScroll: true }); live.current.change(live.current.input + e.key);
@@ -169,13 +170,16 @@ export default function TypeBlocks({ answer, sound, onSolved, onPlay }: { answer
       </div>
       <input ref={inputRef} className="dict-input" value={input} readOnly={done}
         onChange={e => onChange(e.target.value)}
-        onKeyDown={e => { if (e.key === "Enter" && !composing.current) { e.preventDefault(); e.stopPropagation(); check(); } }}
+        onKeyDown={e => {
+          if (e.key === "Tab" && onPlay && !done && !e.ctrlKey && !e.metaKey && !e.altKey && !composing.current) { e.preventDefault(); e.stopPropagation(); sfx.unlock(); onPlay(e.shiftKey); return; }
+          if (e.key === "Enter" && !composing.current) { e.preventDefault(); e.stopPropagation(); check(); }
+        }}
         onCompositionStart={() => { composing.current = true; before.current = input; }}
         onCompositionEnd={e => { composing.current = false; judge(before.current, e.currentTarget.value); setInput(e.currentTarget.value); }}
         aria-label="Type the word"
         autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false} enterKeyHint="done" />
       <div className="dict-msg" aria-live="polite">
-        {checked ? <span className="bad">Not quite: fix the red words.</span> : input === "" ? <span className="dict-tip">Just start typing: your keys go straight into the blocks.</span> : null}
+        {checked ? <span className="bad">Not quite: fix the red words.</span> : input === "" ? <span className="dict-tip">Just start typing: your keys go straight into the blocks.{onPlay ? " Tab plays the word (Shift+Tab: slowly)." : ""}</span> : null}
       </div>
     </div>
   );

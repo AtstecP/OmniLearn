@@ -140,8 +140,8 @@ export default function Dictation({ title, subjectId, cards, onClose }: { title:
 
   // Any typing key anywhere on the screen lands in the blocks, even when nothing is focused
   // (the field is invisible). The keys are applied directly so the first letter is never lost.
-  const live = useRef({ change: (_v: string) => {}, enter: () => {}, input: "" });
-  live.current = { change: onChange, enter: () => { if (done) next(); else check(); }, input };
+  const live = useRef({ change: (_v: string) => {}, enter: () => {}, input: "", play: (_slow?: boolean) => {} });
+  live.current = { change: onChange, enter: () => { if (done) next(); else check(); }, input, play };
   useEffect(() => {
     if (phase !== "play") return;
     const onKey = (e: KeyboardEvent) => {
@@ -149,6 +149,7 @@ export default function Dictation({ title, subjectId, cards, onClose }: { title:
       if (!el || e.target === el || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA")) return;
+      if (e.key === "Tab") { e.preventDefault(); sfx.unlock(); live.current.play(e.shiftKey); el.focus({ preventScroll: true }); return; }
       const onButton = t?.tagName === "BUTTON";
       if (e.key.length === 1 && !(onButton && e.key === " ")) {
         e.preventDefault(); el.focus({ preventScroll: true }); live.current.change(live.current.input + e.key);
@@ -236,6 +237,8 @@ export default function Dictation({ title, subjectId, cards, onClose }: { title:
   }
 
   function onKey(e: React.KeyboardEvent) {
+    // Tab listens to the sentence again (Shift+Tab: slowly) without leaving the typing field.
+    if (e.key === "Tab" && !e.ctrlKey && !e.metaKey && !e.altKey && !composing.current) { e.preventDefault(); sfx.unlock(); play(e.shiftKey); return; }
     if (e.key === "Enter" && !composing.current) { e.preventDefault(); if (done) next(); else check(); }
   }
 
@@ -335,7 +338,7 @@ export default function Dictation({ title, subjectId, cards, onClose }: { title:
           aria-label="Type the sentence you hear"
           autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false} enterKeyHint={done ? "next" : "done"} />
         <div className="dict-msg" aria-live="polite">
-          {!done && !checked && input === "" ? <span className="dict-tip">Just start typing: your keys go straight into the blocks. Space moves to the next block.</span> : null}
+          {!done && !checked && input === "" ? <span className="dict-tip">Just start typing: your keys go straight into the blocks. Space moves to the next block. Tab plays the sentence (Shift+Tab: slowly).</span> : null}
           {done ? <span className="ok"><Check size={16} /> Correct{errors || hints ? ` (${errors} ${errors === 1 ? "mistake" : "mistakes"}, ${hints} ${hints === 1 ? "hint" : "hints"})` : "!"}</span>
             : checked ? <span className="bad">Not quite: fix the red words.</span> : null}
         </div>
