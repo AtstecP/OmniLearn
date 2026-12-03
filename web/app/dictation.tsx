@@ -323,8 +323,8 @@ export default function Dictation({ title, subjectId, cards, onClose }: { title:
         <p className="dict-translation">{card.definition}</p>
         {card.part_of_speech && <small className="vp-muted">{card.part_of_speech}</small>}
         <div className="dict-audio">
-          <button type="button" className="vp-speak small" onClick={() => { sfx.unlock(); play(); focusInput(); }} aria-label="Play the sentence" title="Play"><Volume2 size={20} /></button>
-          <button type="button" className="vp-speak small" onClick={() => { sfx.unlock(); play(true); focusInput(); }} aria-label="Play slowly" title="Play slowly"><Snail size={20} /></button>
+          <button type="button" className="vp-speak small" onClick={() => { sfx.unlock(); play(); focusInput(); }} aria-label="Play the sentence (Tab)" title="Play (Tab)"><Volume2 size={20} /><kbd className="key-badge">Tab</kbd></button>
+          <button type="button" className="vp-speak small" onClick={() => { sfx.unlock(); play(true); focusInput(); }} aria-label="Play slowly (Shift+Tab)" title="Play slowly (Shift+Tab)"><Snail size={20} /><kbd className="key-badge">⇧Tab</kbd></button>
           <button type="button" className="vp-speak small" onClick={() => { sfx.unlock(); hint(); focusInput(); }} disabled={done} aria-label="Hint: reveal the next word" title="Hint"><Lightbulb size={20} /></button>
           {done && !settings.autoNext && (
             <button type="button" className="vp-speak small dict-next" onClick={next} autoFocus aria-label={index + 1 >= order.length ? "Finish" : "Next phrase"} title={index + 1 >= order.length ? "Finish" : "Next"}><ArrowRight size={20} /></button>

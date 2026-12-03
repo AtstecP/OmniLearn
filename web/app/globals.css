@@ -416,7 +416,7 @@ input[type=checkbox]{width:18px;height:18px;flex:none}
 .vp-image{max-width:min(200px,50%);max-height:110px;object-fit:cover;border-radius:var(--r);margin-bottom:4px}
 .vp-speak{position:absolute;top:10px;right:10px;display:inline-grid;place-items:center;width:48px;height:48px;border-radius:50%;border:0;background:var(--primary-soft);color:var(--primary);padding:0;transition:transform .12s}
 .vp-speak:hover{transform:scale(1.06)}
-.vp-speak.small{position:static;width:40px;height:40px;flex:none}
+.vp-speak.small{position:relative;width:40px;height:40px;flex:none}
 .vp-verdict{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 14px;border-radius:var(--r-pill);font-size:14px;font-weight:700}
 .vp-verdict.right{background:var(--success-soft);color:var(--success)}
 .vp-verdict.wrong{background:var(--danger-soft);color:var(--danger)}
@@ -901,3 +901,6 @@ input[type=checkbox]{width:18px;height:18px;flex:none}
 .ex-q-row{display:flex;gap:6px;align-items:baseline}
 .ex-opt-text,.quiz-btn>span:last-child{min-width:0;flex:1}
 .mistake-q{flex:1;min-width:0}
+/* Keyboard shortcut chip on the play buttons (keyboards only) */
+.key-badge{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);padding:0 5px;border-radius:5px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:10px;font-weight:600;line-height:16px;white-space:nowrap;pointer-events:none}
+@media (hover:none),(pointer:coarse){.key-badge{display:none}}

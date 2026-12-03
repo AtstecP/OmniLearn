@@ -153,8 +153,8 @@ export default function TypeBlocks({ answer, sound, onSolved, onPlay }: { answer
   return (
     <div className="tb">
       <div className="dict-audio">
-        {onPlay && <button type="button" className="vp-speak small" onClick={() => { sfx.unlock(); onPlay(false); focusInput(); }} disabled={done} aria-label="Play the word" title="Play"><Volume2 size={20} /></button>}
-        {onPlay && <button type="button" className="vp-speak small" onClick={() => { sfx.unlock(); onPlay(true); focusInput(); }} disabled={done} aria-label="Play slowly" title="Play slowly"><Snail size={20} /></button>}
+        {onPlay && <button type="button" className="vp-speak small" onClick={() => { sfx.unlock(); onPlay(false); focusInput(); }} disabled={done} aria-label="Play the word (Tab)" title="Play (Tab)"><Volume2 size={20} /><kbd className="key-badge">Tab</kbd></button>}
+        {onPlay && <button type="button" className="vp-speak small" onClick={() => { sfx.unlock(); onPlay(true); focusInput(); }} disabled={done} aria-label="Play slowly (Shift+Tab)" title="Play slowly (Shift+Tab)"><Snail size={20} /><kbd className="key-badge">⇧Tab</kbd></button>}
         <button type="button" className="vp-speak small" onClick={() => { sfx.unlock(); hint(); }} disabled={done} aria-label="Hint: reveal the next word" title="Hint"><Lightbulb size={20} /></button>
       </div>
       <div className={`dict-slots ${shake === -1 ? "shake" : ""}`} aria-label="Your answer, word by word" onClick={focusInput}>
